@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+  }
+}
+
+.leaflet-container {
+  z-index: 1;
+  border-radius: 0.75rem;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

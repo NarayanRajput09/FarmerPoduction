@@ -1,0 +1,16 @@
+{
+  "name": "KisanSlot – Smart Farmer Procurement Platform",
+  "short_name": "KisanSlot",
+  "description": "Smart Agricultural Procurement & Farmer Slot Management Platform (SIH 26032)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#15643e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
