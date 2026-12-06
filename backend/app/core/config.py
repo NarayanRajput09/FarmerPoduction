@@ -1,11 +1,21 @@
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import List
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+IS_VERCEL = os.getenv("VERCEL") == "1" or bool(os.getenv("VERCEL_ENV"))
+
+
+def _default_database_url() -> str:
+    if IS_VERCEL:
+        # Vercel's /var/task bundle is read-only; /tmp is the writable path for SQLite fallback
+        return "sqlite:////tmp/kisanslot.db"
+    return f"sqlite:///{(BACKEND_DIR / 'kisanslot.db').as_posix()}"
 
 
 class Settings(BaseSettings):
@@ -27,9 +37,12 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     FRONTEND_URL: str = "http://localhost:5173"
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGINS: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:4173,http://127.0.0.1:4173"
+    )
 
-    DATABASE_URL: str = f"sqlite:///{(BACKEND_DIR / 'kisanslot.db').as_posix()}"
+    DATABASE_URL: str = _default_database_url()
     REDIS_URL: str = ""
 
     WEATHER_API_KEY: str = ""
@@ -48,6 +61,18 @@ class Settings(BaseSettings):
     STATE_PORTAL_ADAPTER_ENABLED: bool = True
 
     SEED_DEMO_DATA: bool = True
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        url = (value or "").strip()
+        if not url:
+            return _default_database_url()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
 
     @property
     def cors_origin_list(self) -> List[str]:
