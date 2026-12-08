@@ -61,6 +61,15 @@ fastapi_app = FastAPI(
     lifespan=lifespan,
 )
 
+@fastapi_app.middleware("http")
+async def _init_db_on_cold_start(request: Request, call_next):
+    # Serverless runtimes (e.g., Vercel) may not always run ASGI lifespan on cold start
+    if not _db_initialized:
+        ensure_db_initialized()
+    return await call_next(request)
+
+
+# Register CORSMiddleware last so it executes outermost (handles OPTIONS preflight & error responses)
 fastapi_app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -69,14 +78,6 @@ fastapi_app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@fastapi_app.middleware("http")
-async def _init_db_on_cold_start(request: Request, call_next):
-    # Serverless runtimes (e.g., Vercel) may not always run ASGI lifespan on cold start
-    if not _db_initialized:
-        ensure_db_initialized()
-    return await call_next(request)
 
 
 fastapi_app.include_router(api_router)

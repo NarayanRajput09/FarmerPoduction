@@ -86,7 +86,10 @@ export function getErrorMessage(err: unknown, fallback = "An unexpected error oc
       return detail.map((d) => d.msg || JSON.stringify(d)).join("; ");
     }
     if (err.response?.status === 404) {
-      return "Backend API not reachable at /api/v1 (404). Start the FastAPI server or configure VITE_API_URL / proxy.";
+      return `Backend API not reachable at ${API_BASE} (404). Start the FastAPI server or configure VITE_API_URL / proxy.`;
+    }
+    if (!err.response) {
+      return `Network Error: Cannot reach API (${API_BASE}). Verify backend URL, CORS, or Vercel Deployment Protection.`;
     }
     return err.message || fallback;
   }
