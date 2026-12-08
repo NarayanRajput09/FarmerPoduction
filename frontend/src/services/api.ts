@@ -88,6 +88,9 @@ export function getErrorMessage(err: unknown, fallback = "An unexpected error oc
     if (err.response?.status === 404) {
       return `Backend API not reachable at ${API_BASE} (404). Start the FastAPI server or configure VITE_API_URL / proxy.`;
     }
+    if (err.response && err.response.status >= 500) {
+      return `Backend server unavailable or returned ${err.response.status} at ${API_BASE}. Make sure the FastAPI server is running on port 8000.`;
+    }
     if (!err.response) {
       return `Network Error: Cannot reach API (${API_BASE}). Verify backend URL, CORS, or Vercel Deployment Protection.`;
     }
@@ -96,3 +99,9 @@ export function getErrorMessage(err: unknown, fallback = "An unexpected error oc
   if (err instanceof Error) return err.message;
   return fallback;
 }
+
+
+
+
+
+
